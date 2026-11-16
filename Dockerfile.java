@@ -33,6 +33,13 @@ RUN apk add --no-cache openjdk21 maven git && \
     test "$(ls "$MVN_LIB"/guava-*.jar)" = "$MVN_LIB/guava-${GUAVA_VERSION}.jar" && \
     mvn -v >/dev/null
 
+# git CVE-2026-105437 (HIGH) is fixed in 2.56.1-r0, which only edge has; v3.24 is stuck on 2.54.1-r0.
+# Install from v3.24 first so git's library deps stay on v3.24, then take git alone from edge
+# (same sonames) and assert the version so it can't no-op.
+# Drop this once v3.24 ships >= 2.56.1-r0.
+RUN apk upgrade --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main git && \
+    test "$(apk version -t "$(apk info -e -v git | sed 's/^git-//')" 2.56.1-r0)" != "<"
+
 # Update npm to latest by extracting tarball directly — npm publishes with all bundled deps included,
 # so no npm install step is needed. This avoids the npm@10→npm@11 self-upgrade circular failure on Alpine.
 # Extract to temp dir first, then clean-swap to avoid stale npm@10 files breaking npm@11.

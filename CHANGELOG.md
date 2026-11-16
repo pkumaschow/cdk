@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026-11-16] - git from edge
+
+### Security
+- Both images: `git` 2.54.1-r0 -> **2.56.1-r0** from Alpine edge (CVE-2026-105437, HIGH, failed
+  `scout-cves` on main). v3.24 has no fixed build yet; git is installed from v3.24 first so its
+  library deps stay there, then upgraded alone from edge, and the build asserts >= 2.56.1-r0.
+  Remove once v3.24 ships it.
+
 ## [2026-11-16] - version bump
 
 ### Changed
