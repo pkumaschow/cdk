@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-11-23] - drop pip from the Python image
+
+### Security
+- `Dockerfile`: `py3-pip` is now build-time only, installed and removed in the pip install layer, so
+  the image ships no pip (CVE-2026-133949, CRITICAL, failed `scout-cves` on main). The fixed pip
+  26.2.1 is edge-only and its vendored SBOM fails Trivy (peterk/work#51). The build asserts pip is gone.
+
+### Removed
+- System `pip` in the runtime image. `python3 -m venv` still works and its venv gets the pip 26.2.2
+  wheel bundled with python3 (past the CVE fix), so install app deps in a venv.
+
 ## [2026-11-23] - version bump
 
 ### Changed

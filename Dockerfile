@@ -13,8 +13,8 @@ RUN apk upgrade --no-cache
 RUN apk upgrade --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main musl musl-utils && \
     test "$(apk version -t "$(apk info -e -v musl | sed 's/^musl-//')" 1.2.6-r6)" != "<"
 
-# Install Python 3, pip, and git
-RUN apk add --no-cache python3 py3-pip git
+# Install Python 3 and git. pip is build-time only (see the pip install layer below).
+RUN apk add --no-cache python3 git
 
 # git CVE-2026-105437 (HIGH) is fixed in 2.56.1-r0, which only edge has; v3.24 is stuck on 2.54.1-r0.
 # Install from v3.24 first so git's library deps stay on v3.24, then take git alone from edge
@@ -51,15 +51,20 @@ RUN for pkg in picomatch brace-expansion ip-address; do \
       done; \
     done
 
-# Install CDK v2 Python library and AWS CLI
+# Install CDK v2 Python library and AWS CLI. pip is installed and removed in this one layer:
+# the runtime image ships no pip (CVE-2026-133949, CRITICAL, fixed only in edge pip 26.2.1, whose
+# vendored setuptools 70.3.0 then fails Trivy; see peterk/work#51). The assert keeps removal honest.
 # wheel and setuptools upgraded explicitly to fix CVE-2026-24049 (path traversal in wheel.cli.unpack)
 # urllib3>=2.7.0 pinned to fix CVE-2026-44431, CVE-2026-44432 (pulled in as awscli dep)
-RUN pip3 install --no-cache-dir --break-system-packages \
+RUN apk add --no-cache --virtual .build-pip py3-pip && \
+    pip3 install --no-cache-dir --break-system-packages \
     aws-cdk-lib==2.278.0 \
     constructs \
     awscli \
     'urllib3>=2.7.0' && \
-    pip3 install --no-cache-dir --break-system-packages --upgrade wheel setuptools
+    pip3 install --no-cache-dir --break-system-packages --upgrade wheel setuptools && \
+    apk del --no-cache .build-pip && \
+    ! python3 -m pip --version 2>/dev/null
 
 # Patch undici (bundled inside npm) within its v6 line. A major bump (v7/v8) could break npm's
 # HTTP, so stay on the latest 6.x — fixes CVE-2026-12151 (DoS) and CVE-2026-9679 (header injection).
