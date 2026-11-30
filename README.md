@@ -1,4 +1,12 @@
-![Publish Docker](https://github.com/pkumaschow/cdk/workflows/Publish%20Docker/badge.svg)
+[![Publish Docker](https://github.com/pkumaschow/cdk/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/pkumaschow/cdk/actions/workflows/docker-publish.yml)
+[![Docker Pulls](https://img.shields.io/docker/pulls/pkumaschow/cdk)](https://hub.docker.com/r/pkumaschow/cdk)
+[![Image Version](https://img.shields.io/docker/v/pkumaschow/cdk?sort=semver&label=image)](https://hub.docker.com/r/pkumaschow/cdk/tags)
+[![Image Size](https://img.shields.io/docker/image-size/pkumaschow/cdk/latest?label=size)](https://hub.docker.com/r/pkumaschow/cdk/tags?name=latest)
+[![Image Size (java)](https://img.shields.io/docker/image-size/pkumaschow/cdk/latest-java?label=size%20%28java%29)](https://hub.docker.com/r/pkumaschow/cdk/tags?name=latest-java)
+[![aws-cdk](https://img.shields.io/npm/v/aws-cdk?label=aws-cdk%20upstream)](https://www.npmjs.com/package/aws-cdk)
+[![License](https://img.shields.io/github/license/pkumaschow/cdk)](LICENSE)
+[![Scanned with Trivy](https://img.shields.io/badge/scanned%20with-Trivy-1904DA)](https://trivy.dev)
+[![Scanned with Docker Scout](https://img.shields.io/badge/scanned%20with-Docker%20Scout-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/scout/)
 
 # cdk docker image
 
