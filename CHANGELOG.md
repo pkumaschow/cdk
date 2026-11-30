@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026-11-30] - README badges
+
+### Changed
+- `README.md`: Publish Docker badge moved to the current `actions/workflows/` URL; added Docker
+  pulls, image version, image size (`latest` and `latest-java`), upstream `aws-cdk`, license, and
+  Trivy / Docker Scout badges.
+
 ## [2026-11-23] - drop pip from the Python image
 
 ### Security
