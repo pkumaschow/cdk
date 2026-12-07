@@ -84,6 +84,18 @@ RUN UNDICI_VERSION=$(npm view 'undici@^6' version --json | node -e 'const d=JSON
     done && \
     test "$(node -p "require('/usr/local/lib/node_modules/npm/node_modules/undici/package.json').version")" = "${UNDICI_VERSION}"
 
+# Patch tar (bundled inside npm) to the latest 7.x: >= 7.5.24 fixes CVE-2026-140242. The other 19
+# tar HIGHs Scout reports (CVE-2026-140229..140252) are fixed only in tar 8, and tar 8 breaks
+# `npm install` on npm 12 (tested 2026-12-07); npm still requires tar ^7. Same in-place, `tar -m`
+# overwrite as undici above; the floor is asserted so the build can't silently no-op.
+# Drop this once npm ships a tar 8 line (peterk/work#119).
+RUN TAR_VERSION=$(npm view 'tar@^7' version --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Array.isArray(d)?d[d.length-1]:d)') && \
+    echo "Patching bundled tar -> ${TAR_VERSION}" && \
+    d=/usr/local/lib/node_modules/npm/node_modules/tar && \
+    wget -qO- "https://registry.npmjs.org/tar/-/tar-${TAR_VERSION}.tgz" | \
+    tar xzm --overwrite --strip-components=1 -C "$d" && \
+    node -e 'const v=require(process.argv[1]+"/package.json").version.split(".").map(Number);if(v[0]!==7||v[1]<5||(v[1]===5&&v[2]<24))process.exit(1)' "$d"
+
 RUN rm -rf /var/cache/apk/*
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk

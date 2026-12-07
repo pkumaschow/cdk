@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-07] - npm's bundled tar
+
+### Security
+- Both images: npm's bundled `tar` 7.5.22 -> **7.5.24** (latest 7.x; CVE-2026-140242, HIGH). The
+  build asserts >= 7.5.24.
+- Not fixed: 19 more `tar` HIGHs (CVE-2026-140229..140252) are fixed only in tar 8, and tar 8 breaks
+  `npm install` on npm 12, which still requires tar ^7. Tracked until npm moves (peterk/work#119).
+- Rebuild picks up `openssl` 3.5.10-r0 and `busybox` 1.37.0-r32 from v3.24, clearing 6 of the
+  published image's HIGHs (CVE-2026-140044, CVE-2026-107493/107494/124709/121482/84786).
+- Not fixed: `sqlite` 3.53.4-r0 CVE-2026-119586 (no fix published).
+
 ## [2026-11-30] - README badges
 
 ### Changed
