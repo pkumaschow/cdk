@@ -1,5 +1,21 @@
 # Changelog
 
+## [2026-12-08] - npm's bundled glob and minimatch
+
+### Security
+- Both images: npm's bundled `glob` 13.0.6 -> **14.0.8** (CVE-2026-118773, CVE-2026-137196,
+  CVE-2026-144291) and `minimatch` 10.2.5 -> **11.0.11** (CVE-2026-118764, CVE-2026-140006), all
+  MEDIUM. npm pins the older majors, but npm 12 behaves identically on these (install, ci, pack file
+  selection, scripts, npx, workspaces, `cdk init` + `synth`). Their new deps sit beside them:
+  `@isaacs/nonrecursive-glob-match` 1.1.0 and `path-scurry` 3 (nested under glob). The build asserts
+  the floors and that npm still loads.
+- Remaining fixable: npm's `tar` 7.5.24 (19 HIGH + CVE-2026-140237 MEDIUM), all needing tar 8,
+  which npm 12 can't run (peterk/work#119).
+
+### CI/CD
+- `scout-cves` and `scout-cves-java` print every fixable MEDIUM+ finding before the HIGH/CRITICAL
+  gate, so mediums show in the job log. The gate is unchanged.
+
 ## [2026-12-07] - npm's bundled tar
 
 ### Security

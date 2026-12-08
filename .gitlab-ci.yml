@@ -106,6 +106,8 @@ scout-cves:
       chmod +x /usr/local/bin/docker-scout
     - docker-scout version
   script:
+    # Report every fixable MEDIUM+ (does not gate), then gate on fixable HIGH/CRITICAL.
+    - docker-scout cves "archive://${CI_PROJECT_DIR}/image.tar" --only-severity critical,high,medium --only-fixed
     - docker-scout cves "archive://${CI_PROJECT_DIR}/image.tar" --only-severity critical,high --only-fixed --exit-code
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -197,6 +199,8 @@ scout-cves-java:
       chmod +x /usr/local/bin/docker-scout
     - docker-scout version
   script:
+    # Report every fixable MEDIUM+ (does not gate), then gate on fixable HIGH/CRITICAL.
+    - docker-scout cves "archive://${CI_PROJECT_DIR}/image-java.tar" --only-severity critical,high,medium --only-fixed
     - docker-scout cves "archive://${CI_PROJECT_DIR}/image-java.tar" --only-severity critical,high --only-fixed --exit-code
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
