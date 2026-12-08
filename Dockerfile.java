@@ -96,6 +96,27 @@ RUN TAR_VERSION=$(npm view 'tar@^7' version --json | node -e 'const d=JSON.parse
     tar xzm --overwrite --strip-components=1 -C "$d" && \
     node -e 'const v=require(process.argv[1]+"/package.json").version.split(".").map(Number);if(v[0]!==7||v[1]<5||(v[1]===5&&v[2]<24))process.exit(1)' "$d"
 
+# Patch glob + minimatch (bundled inside npm) across a major: glob >= 14.0.6 fixes CVE-2026-118773,
+# CVE-2026-137196, CVE-2026-144291; minimatch >= 11.0.8 fixes CVE-2026-118764, CVE-2026-140006 (all
+# MEDIUM). npm pins glob ^13 / minimatch ^10, but npm 12 runs identically on the new majors (tested
+# 2026-12-08: install, ci, pack file selection, scripts, npx, workspaces, cdk init + synth).
+# New deps go beside them: @isaacs/nonrecursive-glob-match at npm's top level (a new name), and
+# path-scurry ^3 nested under glob, since npm's own modules stay on path-scurry 2. Every version is
+# resolved before the swap, because npm view itself loads glob. The floors are asserted, and
+# `npm ls -g` loads arborist (which requires minimatch), so a broken swap fails the build.
+RUN latest() { npm view "$1" version --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Array.isArray(d)?d[d.length-1]:d)'; } && \
+    get() { [ -n "$2" ] && mkdir -p "$3" && wget -qO- "https://registry.npmjs.org/$1/-/${1##*/}-$2.tgz" | tar xzm --overwrite --strip-components=1 -C "$3"; } && \
+    N=/usr/local/lib/node_modules/npm/node_modules && \
+    GLOB=$(latest 'glob@^14') && MM=$(latest 'minimatch@^11') && \
+    NGM=$(latest '@isaacs/nonrecursive-glob-match@^1') && PS=$(latest 'path-scurry@^3') && \
+    echo "Patching bundled glob -> $GLOB, minimatch -> $MM (+ nonrecursive-glob-match $NGM, path-scurry $PS)" && \
+    get glob "$GLOB" "$N/glob" && \
+    get minimatch "$MM" "$N/minimatch" && \
+    get @isaacs/nonrecursive-glob-match "$NGM" "$N/@isaacs/nonrecursive-glob-match" && \
+    get path-scurry "$PS" "$N/glob/node_modules/path-scurry" && \
+    node -e 'const v=(p)=>require(process.argv[1]+"/"+p+"/package.json").version.split(".").map(Number), ge=(a,b)=>a[0]===b[0]&&(a[1]>b[1]||(a[1]===b[1]&&a[2]>=b[2])); if(!ge(v("glob"),[14,0,6])||!ge(v("minimatch"),[11,0,8]))process.exit(1); require(process.argv[1]+"/glob"); require(process.argv[1]+"/minimatch")' "$N" && \
+    npm ls -g --depth=0 >/dev/null
+
 RUN rm -rf /var/cache/apk/*
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
