@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-14] - version bump
+
+### Changed
+- `aws-cdk` CLI 2.1149.0 -> **2.1150.0** (both `Dockerfile` and `Dockerfile.java`)
+- `aws-cdk-lib` (Python) 2.278.0 -> **2.279.0**, and the Java smoke `pom.xml` default to match
+
 ## [2026-12-08] - npm's bundled glob and minimatch
 
 ### Security
