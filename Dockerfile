@@ -34,7 +34,7 @@ RUN NPM_VERSION=$(npm view npm version) && \
     mv /tmp/npm-latest /usr/local/lib/node_modules/npm
 
 # Install AWS CDK v2 CLI
-RUN npm install -g aws-cdk@2.1149.0
+RUN npm install -g aws-cdk@2.1150.0
 
 # Patch nested vulnerable deps that aws-cdk vendors inside its own node_modules — npm upgrades
 # alone do not cover these bundled copies. Each is replaced in-place with the latest published
@@ -58,7 +58,7 @@ RUN for pkg in picomatch brace-expansion ip-address; do \
 # urllib3>=2.7.0 pinned to fix CVE-2026-44431, CVE-2026-44432 (pulled in as awscli dep)
 RUN apk add --no-cache --virtual .build-pip py3-pip && \
     pip3 install --no-cache-dir --break-system-packages \
-    aws-cdk-lib==2.278.0 \
+    aws-cdk-lib==2.279.0 \
     constructs \
     awscli \
     'urllib3>=2.7.0' && \
